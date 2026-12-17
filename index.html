@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>우리 둘이 다이어트</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --surface: #ffffff;
+    --surface-2: #f3efe9;
+    --border: #e7e1d8;
+    --text: #22201d;
+    --muted: #78726a;
+    --jun: #2f7d65;
+    --jun-soft: #e6f3ee;
+    --na: #d96b52;
+    --na-soft: #fdece8;
+    --danger: #c93b3b;
+    --shadow: 0 2px 10px rgba(34, 32, 29, 0.05);
+    --radius: 18px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151412;
+      --surface: #1f1d1a;
+      --surface-2: #2a2723;
+      --border: #35312c;
+      --text: #f3efe9;
+      --muted: #a39c92;
+      --jun: #56b898;
+      --jun-soft: rgba(86, 184, 152, 0.16);
+      --na: #f08a73;
+      --na-soft: rgba(240, 138, 115, 0.16);
+      --danger: #e56b6b;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    line-height: 1.45; overflow-x: hidden;
+  }
+
+  .wrap {
+    max-width: 960px; margin: 0 auto;
+    padding: 16px 16px calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+
+  .title-box h1 {
+    font-size: 22px; font-weight: 800; margin: 0; letter-spacing: -0.4px;
+  }
+
+  .sync-status {
+    font-size: 12px; color: var(--muted); margin-top: 2px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .header-actions {
+    display: flex; gap: 6px; flex-shrink: 0;
+  }
+
+  .btn-icon {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 12px; padding: 8px 11px; font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+
+  .controls-bar {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+
+  .who-toggle {
+    display: inline-flex; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 14px; padding: 3px; gap: 4px;
+  }
+
+  .who-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 7px 14px; border-radius: 11px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+
+  .who-btn.active-jun { background: var(--jun); color: #fff; }
+  .who-btn.active-na { background: var(--na); color: #fff; }
+
+  .date-nav {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 4px 6px;
+  }
+
+  .date-nav button {
+    border: none; background: transparent; color: var(--text);
+    font-size: 14px; font-weight: 700; padding: 6px 10px; border-radius: 9px; cursor: pointer;
+  }
+
+  .date-label { font-size: 13px; font-weight: 700; padding: 0 4px; cursor: pointer; }
+
+  .pair-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+
+  .person-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); min-width: 0;
+  }
+
+  .person-card.is-me-jun { border-color: var(--jun); }
+  .person-card.is-me-na { border-color: var(--na); }
+
+  .person-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px;
+  }
+
+  .person-badge { font-size: 13px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .badge-jun { background: var(--jun-soft); color: var(--jun); }
+  .badge-na { background: var(--na-soft); color: var(--na); }
+  .me-tag { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  .weight-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .weight-val { font-size: 23px; font-weight: 800; letter-spacing: -0.5px; }
+  .weight-empty { font-size: 15px; color: var(--muted); font-weight: 600; }
+  .delta { font-size: 12px; font-weight: 700; }
+  .delta-down { color: var(--jun); }
+  .delta-up { color: var(--na); }
+  .delta-same { color: var(--muted); }
+
+  .kcal-line {
+    display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px;
+  }
+  .kcal-line strong { color: var(--text); }
+
+  .progress-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .fill-jun { background: var(--jun); }
+  .fill-na { background: var(--na); }
+  .fill-over { background: var(--danger); }
+
+  .note-bubble {
+    margin-top: 10px; background: var(--surface-2); border-radius: 11px;
+    padding: 7px 10px; font-size: 12px; color: var(--text); word-break: break-word;
+  }
+
+  .main-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  @media (min-width: 740px) {
+    .main-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: start; }
+  }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); min-width: 0;
+  }
+
+  .panel-title {
+    font-size: 15px; font-weight: 700; margin: 0 0 12px 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .panel-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  .input-group { margin-bottom: 14px; }
+  .input-group:last-child { margin-bottom: 0; }
+  .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+  .row { display: flex; gap: 8px; align-items: stretch; }
+
+  input[type="number"], input[type="text"], input[type="url"] {
+    width: 100%; min-width: 0; background: var(--surface-2);
+    border: 1px solid var(--border); color: var(--text);
+    border-radius: 12px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none;
+  }
+  input:focus { border-color: var(--jun); }
+
+  .btn-primary {
+    border: none; background: var(--jun); color: #fff;
+    border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 700;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .btn-primary.na-theme { background: var(--na); }
+
+  .meal-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .meal-tab {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    border-radius: 10px; padding: 7px 4px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .meal-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+  }
+
+  .log-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+  .log-tab {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .log-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .meal-list { display: flex; flex-direction: column; gap: 8px; }
+  .meal-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface-2); border-radius: 12px; padding: 10px 12px;
+  }
+  .meal-left { min-width: 0; }
+  .meal-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .meal-who-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .dot-jun { background: var(--jun); }
+  .dot-na { background: var(--na); }
+  .meal-name { font-size: 14px; font-weight: 600; word-break: break-word; }
+  .meal-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .meal-kcal { font-size: 13px; font-weight: 700; }
+  .btn-del { border: none; background: transparent; color: var(--muted); font-size: 15px; padding: 4px 6px; cursor: pointer; }
+  .empty-state { text-align: center; padding: 24px 12px; font-size: 13px; color: var(--muted); }
+
+  .chart-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+    display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 600px) { .modal-backdrop { align-items: center; } }
+
+  .modal-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; width: 100%; max-width: 460px; padding: 18px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); margin-bottom: env(safe-area-inset-bottom);
+    max-height: 88vh; overflow-y: auto;
+  }
+
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .modal-head h2 { margin: 0; font-size: 17px; }
+  .goal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+
+  .share-box {
+    background: var(--surface-2); border-radius: 12px; padding: 12px; margin-bottom: 14px;
+    font-size: 12px;
+  }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg);
+    padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 80; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header">
+    <div class="title-box">
+      <h1>🥗 우리 둘이 다이어트</h1>
+      <div class="sync-status" id="syncStatus">연결 확인 중...</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-icon" id="refreshBtn" type="button">새로고침</button>
+      <button class="btn-icon" id="openSettingsBtn" type="button">설정 · 공유</button>
+    </div>
+  </header>
+
+  <div class="controls-bar">
+    <div class="who-toggle" role="group">
+      <button class="who-btn" id="whoJunBtn" type="button"></button>
+      <button class="who-btn" id="whoNaBtn" type="button"></button>
+    </div>
+
+    <div class="date-nav">
+      <button id="prevDayBtn" type="button">‹</button>
+      <span class="date-label" id="dateLabel" title="오늘로 이동"></span>
+      <button id="nextDayBtn" type="button">›</button>
+    </div>
+  </div>
+
+  <section class="pair-grid" id="pairGrid"></section>
+
+  <div class="main-grid">
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0;">
+      <section class="panel">
+        <h2 class="panel-title">
+          <span id="inputPanelTitle"></span>
+          <span class="panel-sub" id="inputPanelDate"></span>
+        </h2>
+
+        <div class="input-group">
+          <label class="field-label" for="weightInput">오늘 몸무게 (kg)</label>
+          <div class="row">
+            <input type="number" id="weightInput" step="0.1" min="25" max="250" inputmode="decimal" placeholder="예: 72.4">
+            <button class="btn-primary" id="saveWeightBtn" type="button">저장</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <span class="field-label">식단 · 칼로리 추가</span>
+          <div class="meal-tabs" id="mealTabs">
+            <button class="meal-tab active" data-meal="아침" type="button">아침</button>
+            <button class="meal-tab" data-meal="점심" type="button">점심</button>
+            <button class="meal-tab" data-meal="저녁" type="button">저녁</button>
+            <button class="meal-tab" data-meal="간식" type="button">간식</button>
+          </div>
+          <div class="row" style="margin-bottom:8px;">
+            <input type="text" id="foodNameInput" placeholder="음식 이름 (예: 닭가슴살 샐러드)">
+          </div>
+          <div class="row">
+            <input type="number" id="foodKcalInput" min="0" max="5000" inputmode="numeric" placeholder="칼로리 (kcal)">
+            <button class="btn-primary" id="addMealBtn" type="button">추가</button>
+          </div>
+          <div class="chips" id="quickChips"></div>
+        </div>
+
+        <div class="input-group">
+          <label class="field-label" for="noteInput">오늘의 한마디 / 응원 메모</label>
+          <div class="row">
+            <input type="text" id="noteInput" maxlength="80" placeholder="예: 오늘 야식 참기 성공!">
+            <button class="btn-primary" id="saveNoteBtn" type="button">남기기</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title">
+          <span>📈 최근 14일 몸무게 추이</span>
+          <span class="panel-sub">kg</span>
+        </h2>
+        <div class="chart-legend" id="chartLegend"></div>
+        <div id="chartBox"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2 class="panel-title">
+        <span>🍽️ 오늘 먹은 기록</span>
+        <span class="panel-sub" id="logDateSub"></span>
+      </h2>
+      <div class="log-tabs" id="logTabs">
+        <button class="log-tab active" data-filter="all" type="button">둘 다 보기</button>
+        <button class="log-tab" data-filter="jun" type="button" id="filterJunBtn"></button>
+        <button class="log-tab" data-filter="na" type="button" id="filterNaBtn"></button>
+      </div>
+      <div class="meal-list" id="mealList"></div>
+    </section>
+  </div>
+</div>
+
+<!-- 설정 & 공유 모달 -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>설정 · 여자친구 공유 링크</h2>
+      <button class="btn-icon" id="closeSettingsBtn" type="button">닫기</button>
+    </div>
+
+    <div class="share-box">
+      <label class="field-label" for="apiUrlInput">구글 시트 Apps Script 웹앱 URL</label>
+      <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;">
+      <div class="row" style="gap:6px;">
+        <button class="btn-icon" id="copyJunLinkBtn" type="button" style="flex:1;">내 링크 복사</button>
+        <button class="btn-icon" id="copyNaLinkBtn" type="button" style="flex:1;">여친 전용 링크 복사</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div class="field-label" style="color:var(--jun);">남자친구 (초록)</div>
+      <div class="goal-grid">
+        <div>
+          <label class="field-label" for="junNameInput">이름</label>
+          <input type="text" id="junNameInput" maxlength="12">
+        </div>
+        <div>
+          <label class="field-label" for="junTargetWInput">목표 몸무게 (kg)</label>
+          <input type="number" id="junTargetWInput" step="0.1" inputmode="decimal">
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="junTargetKcalInput">하루 목표 칼로리 (kcal)</label>
+        <input type="number" id="junTargetKcalInput" step="50" inputmode="numeric">
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px;">
+      <div class="field-label" style="color:var(--na);">여자친구 (코랄)</div>
+      <div class="goal-grid">
+        <div>
+          <label class="field-label" for="naNameInput">이름</label>
+          <input type="text" id="naNameInput" maxlength="12">
+        </div>
+        <div>
+          <label class="field-label" for="naTargetWInput">목표 몸무게 (kg)</label>
+          <input type="number" id="naTargetWInput" step="0.1" inputmode="decimal">
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="naTargetKcalInput">하루 목표 칼로리 (kcal)</label>
+        <input type="number" id="naTargetKcalInput" step="50" inputmode="numeric">
+      </div>
+    </div>
+
+    <button class="btn-primary" id="saveSettingsBtn" type="button" style="width:100%;">설정 저장 및 동기화</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  var params = new URLSearchParams(window.location.search);
+  var urlApi = params.get('api');
+  if (urlApi) localStorage.setItem('diet_api_url', urlApi);
+  var urlMe = params.get('me');
+  if (urlMe === 'jun' || urlMe === 'na') localStorage.setItem('diet_me', urlMe);
+
+  var DEFAULTS = {
+    jun: { name: '용준', targetWeight: '', targetKcal: 1800 },
+    na:  { name: '나영', targetWeight: '', targetKcal: 1400 }
+  };
+
+  var QUICK_FOODS = [
+    { name: '아메리카노', kcal: 10 },
+    { name: '삶은계란 2개', kcal: 150 },
+    { name: '닭가슴살 100g', kcal: 130 },
+    { name: '프로틴 쉐이크', kcal: 160 },
+    { name: '샐러드', kcal: 280 },
+    { name: '밥 1공기', kcal: 300 },
+    { name: '그릭요거트', kcal: 140 }
+  ];
+
+  var db = {
+    goals: {
+      jun: { name: DEFAULTS.jun.name, targetWeight: '', targetKcal: 1800 },
+      na:  { name: DEFAULTS.na.name, targetWeight: '', targetKcal: 1400 }
+    },
+    weights: {},
+    meals: {},
+    notes: {}
+  };
+
+  function getApiUrl() {
+    return localStorage.getItem('diet_api_url') || '';
+  }
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function shiftDate(dateStr, delta) {
+    var p = dateStr.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    d.setDate(d.getDate() + delta);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function formatDateLabel(dateStr) {
+    var p = dateStr.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    var prefix = '';
+    if (dateStr === todayStr()) prefix = '오늘 · ';
+    else if (dateStr === shiftDate(todayStr(), -1)) prefix = '어제 · ';
+    return prefix + Number(p[1]) + '/' + Number(p[2]) + ' (' + days[d.getDay()] + ')';
+  }
+
+  function loadLocalFallback() {
+    try {
+      var raw = localStorage.getItem('diet_local_cache');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed.goals) db.goals = parsed.goals;
+        if (parsed.weights) db.weights = parsed.weights;
+        if (parsed.meals) db.meals = parsed.meals;
+        if (parsed.notes) db.notes = parsed.notes;
+      }
+    } catch (e) {}
+  }
+
+  function saveLocalCache() {
+    try { localStorage.setItem('diet_local_cache', JSON.stringify(db)); } catch (e) {}
+  }
+
+  function setSyncText(txt) {
+    document.getElementById('syncStatus').textContent = txt;
+  }
+
+  function syncFromServer() {
+    var api = getApiUrl();
+    if (!api) {
+      setSyncText('로컬 모드 · [설정 · 공유]에서 구글 시트 연결 시 둘이 공유돼요');
+      return Promise.resolve();
+    }
+    setSyncText('🔄 불러오는 중...');
+    return fetch(api + (api.indexOf('?') >= 0 ? '&' : '?') + 'action=load&_t=' + Date.now())
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data && data.ok) {
+          if (data.goals && data.goals.jun) db.goals.jun = data.goals.jun;
+          if (data.goals && data.goals.na) db.goals.na = data.goals.na;
+          db.weights = data.weights || {};
+          db.meals = data.meals || {};
+          db.notes = data.notes || {};
+          saveLocalCache();
+          setSyncText('✅ 구글 시트 실시간 공유 중');
+          renderAll();
+        } else {
+          setSyncText('⚠️ 시트 응답 확인 필요');
+        }
+      })
+      .catch(function() {
+        setSyncText('⚠️ 연결 오류 (오프라인 캐시 표시 중)');
+      });
+  }
+
+  function postAction(payload) {
+    saveLocalCache();
+    var api = getApiUrl();
+    if (!api) return Promise.resolve();
+    setSyncText('☁️ 저장 중...');
+    return fetch(api, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
+      .then(function(res) { return res.json(); })
+      .then(function() {
+        setSyncText('✅ 구글 시트 실시간 공유 중');
+      })
+      .catch(function() {
+        setSyncText('⚠️ 저장 실패 · 새로고침해 주세요');
+      });
+  }
+
+  function getProfile(who) {
+    var g = db.goals[who] || DEFAULTS[who];
+    return {
+      name: g.name || DEFAULTS[who].name,
+      targetWeight: g.targetWeight || '',
+      targetKcal: Number(g.targetKcal) > 0 ? Number(g.targetKcal) : DEFAULTS[who].targetKcal
+    };
+  }
+
+  function getWeight(who, dateStr) {
+    var v = db.weights[who + '_' + dateStr];
+    return (v !== undefined && v !== null && v !== '') ? Number(v) : null;
+  }
+
+  function getPrevWeight(who, dateStr) {
+    for (var i = 1; i <= 14; i++) {
+      var w = getWeight(who, shiftDate(dateStr, -i));
+      if (w !== null) return w;
+    }
+    return null;
+  }
+
+  function getMeals(who, dateStr) {
+    var arr = db.meals[who + '_' + dateStr];
+    return Array.isArray(arr) ? arr : [];
+  }
+
+  function getNote(who, dateStr) {
+    return db.notes[who + '_' + dateStr] || '';
+  }
+
+  var state = {
+    who: localStorage.getItem('diet_me') === 'na' ? 'na' : 'jun',
+    date: todayStr(),
+    mealType: '아침',
+    logFilter: 'all'
+  };
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove('show'); }, 1800);
+  }
+
+  function renderControls() {
+    var junP = getProfile('jun');
+    var naP = getProfile('na');
+    var junBtn = document.getElementById('whoJunBtn');
+    var naBtn = document.getElementById('whoNaBtn');
+    junBtn.textContent = '🌿 ' + junP.name;
+    naBtn.textContent = '🍑 ' + naP.name;
+    junBtn.className = 'who-btn' + (state.who === 'jun' ? ' active-jun' : '');
+    naBtn.className = 'who-btn' + (state.who === 'na' ? ' active-na' : '');
+
+    document.getElementById('dateLabel').textContent = formatDateLabel(state.date);
+    document.getElementById('logDateSub').textContent = formatDateLabel(state.date);
+    document.getElementById('filterJunBtn').textContent = junP.name + '만';
+    document.getElementById('filterNaBtn').textContent = naP.name + '만';
+
+    var activeP = getProfile(state.who);
+    document.getElementById('inputPanelTitle').textContent = activeP.name + ' 기록하기';
+    document.getElementById('inputPanelDate').textContent = formatDateLabel(state.date);
+
+    var cls = 'btn-primary' + (state.who === 'na' ? ' na-theme' : '');
+    document.getElementById('saveWeightBtn').className = cls;
+    document.getElementById('addMealBtn').className = cls;
+    document.getElementById('saveNoteBtn').className = cls;
+
+    var curW = getWeight(state.who, state.date);
+    document.getElementById('weightInput').value = curW !== null ? String(curW) : '';
+    document.getElementById('noteInput').value = getNote(state.who, state.date);
+  }
+
+  function buildPersonCard(who) {
+    var p = getProfile(who);
+    var w = getWeight(who, state.date);
+    var prevW = getPrevWeight(who, state.date);
+    var meals = getMeals(who, state.date);
+    var totalKcal = meals.reduce(function(sum, m) { return sum + (Number(m.kcal) || 0); }, 0);
+    var note = getNote(who, state.date);
+
+    var card = document.createElement('div');
+    var isMe = state.who === who;
+    card.className = 'person-card' + (isMe ? (who === 'jun' ? ' is-me-jun' : ' is-me-na') : '');
+
+    var head = document.createElement('div');
+    head.className = 'person-head';
+    var badge = document.createElement('span');
+    badge.className = 'person-badge ' + (who === 'jun' ? 'badge-jun' : 'badge-na');
+    badge.textContent = (who === 'jun' ? '🌿 ' : '🍑 ') + p.name;
+    head.appendChild(badge);
+    if (isMe) {
+      var meTag = document.createElement('span');
+      meTag.className = 'me-tag';
+      meTag.textContent = '입력 중';
+      head.appendChild(meTag);
+    }
+    card.appendChild(head);
+
+    var wRow = document.createElement('div');
+    wRow.className = 'weight-row';
+    if (w !== null) {
+      var wVal = document.createElement('span');
+      wVal.className = 'weight-val mono';
+      wVal.textContent = w.toFixed(1) + 'kg';
+      wRow.appendChild(wVal);
+      if (prevW !== null) {
+        var diff = +(w - prevW).toFixed(1);
+        var dEl = document.createElement('span');
+        if (diff < 0) { dEl.className = 'delta delta-down mono'; dEl.textContent = '▼' + Math.abs(diff).toFixed(1); }
+        else if (diff > 0) { dEl.className = 'delta delta-up mono'; dEl.textContent = '▲' + diff.toFixed(1); }
+        else { dEl.className = 'delta delta-same mono'; dEl.textContent = '0.0'; }
+        wRow.appendChild(dEl);
+      }
+    } else {
+      var wEmpty = document.createElement('span');
+      wEmpty.className = 'weight-empty';
+      wEmpty.textContent = '체중 미입력';
+      wRow.appendChild(wEmpty);
+    }
+    card.appendChild(wRow);
+
+    var kcalLine = document.createElement('div');
+    kcalLine.className = 'kcal-line';
+    var kLeft = document.createElement('span'); kLeft.textContent = '오늘 식단';
+    var kRight = document.createElement('span'); kRight.className = 'mono';
+    var kStrong = document.createElement('strong'); kStrong.textContent = String(totalKcal);
+    kRight.appendChild(kStrong);
+    kRight.appendChild(document.createTextNode(' / ' + p.targetKcal + ' kcal'));
+    kcalLine.appendChild(kLeft); kcalLine.appendChild(kRight);
+    card.appendChild(kcalLine);
+
+    var track = document.createElement('div'); track.className = 'progress-track';
+    var fill = document.createElement('div');
+    var pct = Math.min(100, Math.round((totalKcal / p.targetKcal) * 100));
+    fill.className = 'progress-fill ' + (totalKcal > p.targetKcal ? 'fill-over' : (who === 'jun' ? 'fill-jun' : 'fill-na'));
+    fill.style.width = pct + '%';
+    track.appendChild(fill);
+    card.appendChild(track);
+
+    if (note) {
+      var noteEl = document.createElement('div');
+      noteEl.className = 'note-bubble';
+      noteEl.textContent = '💬 ' + note;
+      card.appendChild(noteEl);
+    }
+    return card;
+  }
+
+  function renderPair() {
+    var grid = document.getElementById('pairGrid');
+    grid.innerHTML = '';
+    grid.appendChild(buildPersonCard('jun'));
+    grid.appendChild(buildPersonCard('na'));
+  }
+
+  function renderMeals() {
+    var list = document.getElementById('mealList');
+    list.innerHTML = '';
+    var items = [];
+    var junP = getProfile('jun');
+    var naP = getProfile('na');
+
+    if (state.logFilter === 'all' || state.logFilter === 'jun') {
+      getMeals('jun', state.date).forEach(function(m, idx) {
+        items.push({ who: 'jun', whoName: junP.name, idx: idx, meal: m });
+      });
+    }
+    if (state.logFilter === 'all' || state.logFilter === 'na') {
+      getMeals('na', state.date).forEach(function(m, idx) {
+        items.push({ who: 'na', whoName: naP.name, idx: idx, meal: m });
+      });
+    }
+    items.sort(function(a, b) { return (b.meal.ts || 0) - (a.meal.ts || 0); });
+
+    if (items.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = '아직 오늘 먹은 기록이 없어요.';
+      list.appendChild(empty);
+      return;
+    }
+
+    items.forEach(function(entry) {
+      var row = document.createElement('div'); row.className = 'meal-item';
+      var left = document.createElement('div'); left.className = 'meal-left';
+      var meta = document.createElement('div'); meta.className = 'meal-meta';
+      var dot = document.createElement('span');
+      dot.className = 'meal-who-dot ' + (entry.who === 'jun' ? 'dot-jun' : 'dot-na');
+      meta.appendChild(dot);
+      meta.appendChild(document.createTextNode(entry.whoName + ' · ' + (entry.meal.type || '식사')));
+      left.appendChild(meta);
+
+      var name = document.createElement('div'); name.className = 'meal-name';
+      name.textContent = entry.meal.name || '';
+      left.appendChild(name);
+
+      var right = document.createElement('div'); right.className = 'meal-right';
+      var kcal = document.createElement('span'); kcal.className = 'meal-kcal mono';
+      kcal.textContent = (entry.meal.kcal || 0) + ' kcal';
+      right.appendChild(kcal);
+
+      var delBtn = document.createElement('button');
+      delBtn.className = 'btn-del'; delBtn.type = 'button'; delBtn.textContent = '✕';
+      delBtn.addEventListener('click', function() {
+        var key = entry.who + '_' + state.date;
+        var arr = db.meals[key] || [];
+        var removed = arr.splice(entry.idx, 1)[0];
+        renderAll();
+        showToast('기록을 지웠어요');
+        if (removed && removed.id) {
+          postAction({ action: 'delMeal', id: removed.id });
+        }
+      });
+      right.appendChild(delBtn);
+
+      row.appendChild(left); row.appendChild(right);
+      list.appendChild(row);
+    });
+  }
+
+  function renderChart() {
+    var junP = getProfile('jun');
+    var naP = getProfile('na');
+    var legend = document.getElementById('chartLegend');
+    legend.innerHTML = '';
+    [{ label: junP.name, cls: 'dot-jun' }, { label: naP.name, cls: 'dot-na' }].forEach(function(item) {
+      var span = document.createElement('span'); span.className = 'legend-item';
+      var dot = document.createElement('span'); dot.className = 'meal-who-dot ' + item.cls;
+      span.appendChild(dot); span.appendChild(document.createTextNode(item.label));
+      legend.appendChild(span);
+    });
+
+    var days = [];
+    for (var i = 13; i >= 0; i--) days.push(shiftDate(state.date, -i));
+    var junPts = [], naPts = [], allVals = [];
+    days.forEach(function(d, idx) {
+      var jw = getWeight('jun', d);
+      var nw = getWeight('na', d);
+      if (jw !== null) { junPts.push({ i: idx, v: jw }); allVals.push(jw); }
+      if (nw !== null) { naPts.push({ i: idx, v: nw }); allVals.push(nw); }
+    });
+
+    var box = document.getElementById('chartBox');
+    box.innerHTML = '';
+    if (allVals.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = '몸무게를 입력하면 14일 변화 그래프가 그려져요!';
+      box.appendChild(empty);
+      return;
+    }
+
+    var minV = Math.min.apply(null, allVals) - 1.5;
+    var maxV = Math.max.apply(null, allVals) + 1.5;
+    if (maxV - minV < 3) { minV -= 1; maxV += 1; }
+
+    var W = 360, H = 150, padL = 32, padR = 12, padT = 14, padB = 24;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    function xPos(idx) { return padL + (idx / 13) * plotW; }
+    function yPos(val) { return padT + (1 - (val - minV) / (maxV - minV)) * plotH; }
+
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.display = 'block';
+
+    [minV, (minV + maxV) / 2, maxV].forEach(function(tick) {
+      var y = yPos(tick);
+      var line = document.createElementNS(svgNS, 'line');
+      line.setAttribute('x1', padL); line.setAttribute('x2', W - padR);
+      line.setAttribute('y1', y); line.setAttribute('y2', y);
+      line.setAttribute('stroke', 'var(--border)'); line.setAttribute('stroke-dasharray', '3 3');
+      svg.appendChild(line);
+
+      var txt = document.createElementNS(svgNS, 'text');
+      txt.setAttribute('x', padL - 5); txt.setAttribute('y', y + 3);
+      txt.setAttribute('text-anchor', 'end'); txt.setAttribute('font-size', '9');
+      txt.setAttribute('fill', 'var(--muted)'); txt.textContent = tick.toFixed(0);
+      svg.appendChild(txt);
+    });
+
+    [0, 6, 13].forEach(function(idx) {
+      var parts = days[idx].split('-');
+      var txt = document.createElementNS(svgNS, 'text');
+      txt.setAttribute('x', xPos(idx)); txt.setAttribute('y', H - 6);
+      txt.setAttribute('text-anchor', idx === 0 ? 'start' : (idx === 13 ? 'end' : 'middle'));
+      txt.setAttribute('font-size', '9'); txt.setAttribute('fill', 'var(--muted)');
+      txt.textContent = Number(parts[1]) + '/' + Number(parts[2]);
+      svg.appendChild(txt);
+    });
+
+    function drawSeries(pts, color) {
+      if (pts.length >= 2) {
+        var dAttr = pts.map(function(pt, k) {
+          return (k === 0 ? 'M' : 'L') + xPos(pt.i).toFixed(1) + ',' + yPos(pt.v).toFixed(1);
+        }).join(' ');
+        var path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', dAttr); path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', color); path.setAttribute('stroke-width', '2.4');
+        path.setAttribute('stroke-linecap', 'round'); path.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(path);
+      }
+      pts.forEach(function(pt) {
+        var c = document.createElementNS(svgNS, 'circle');
+        c.setAttribute('cx', xPos(pt.i)); c.setAttribute('cy', yPos(pt.v));
+        c.setAttribute('r', '3.5'); c.setAttribute('fill', color);
+        svg.appendChild(c);
+      });
+    }
+
+    drawSeries(junPts, 'var(--jun)');
+    drawSeries(naPts, 'var(--na)');
+    box.appendChild(svg);
+  }
+
+  function renderQuickChips() {
+    var box = document.getElementById('quickChips');
+    box.innerHTML = '';
+    QUICK_FOODS.forEach(function(f) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'chip';
+      btn.textContent = f.name + ' ' + f.kcal;
+      btn.addEventListener('click', function() {
+        document.getElementById('foodNameInput').value = f.name;
+        document.getElementById('foodKcalInput').value = String(f.kcal);
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function renderAll() {
+    renderControls(); renderPair(); renderMeals(); renderChart();
+  }
+
+  document.getElementById('whoJunBtn').addEventListener('click', function() {
+    state.who = 'jun'; localStorage.setItem('diet_me', 'jun'); renderAll();
+  });
+  document.getElementById('whoNaBtn').addEventListener('click', function() {
+    state.who = 'na'; localStorage.setItem('diet_me', 'na'); renderAll();
+  });
+  document.getElementById('prevDayBtn').addEventListener('click', function() {
+    state.date = shiftDate(state.date, -1); renderAll();
+  });
+  document.getElementById('nextDayBtn').addEventListener('click', function() {
+    state.date = shiftDate(state.date, 1); renderAll();
+  });
+  document.getElementById('dateLabel').addEventListener('click', function() {
+    state.date = todayStr(); renderAll();
+  });
+  document.getElementById('refreshBtn').addEventListener('click', function() {
+    syncFromServer().then(function() { showToast('최신 기록을 불러왔어요'); });
+  });
+
+  document.querySelectorAll('#mealTabs .meal-tab').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      state.mealType = btn.getAttribute('data-meal');
+      document.querySelectorAll('#mealTabs .meal-tab').forEach(function(b) { b.classList.toggle('active', b === btn); });
+    });
+  });
+
+  document.querySelectorAll('#logTabs .log-tab').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      state.logFilter = btn.getAttribute('data-filter');
+      document.querySelectorAll('#logTabs .log-tab').forEach(function(b) { b.classList.toggle('active', b === btn); });
+      renderMeals();
+    });
+  });
+
+  document.getElementById('saveWeightBtn').addEventListener('click', function() {
+    var raw = document.getElementById('weightInput').value.trim();
+    var key = state.who + '_' + state.date;
+    if (!raw) {
+      delete db.weights[key];
+      renderAll(); showToast('체중을 비웠어요');
+      postAction({ action: 'setWeight', who: state.who, date: state.date, weight: null });
+      return;
+    }
+    var val = parseFloat(raw);
+    if (isNaN(val) || val < 25 || val > 250) { showToast('몸무게를 정확히 입력해 주세요'); return; }
+    db.weights[key] = Number(val.toFixed(1));
+    renderAll(); showToast('몸무게 저장 완료!');
+    postAction({ action: 'setWeight', who: state.who, date: state.date, weight: db.weights[key] });
+  });
+
+  document.getElementById('addMealBtn').addEventListener('click', function() {
+    var name = document.getElementById('foodNameInput').value.trim();
+    var kcal = parseInt(document.getElementById('foodKcalInput').value.trim(), 10);
+    if (!name) { showToast('음식 이름을 적어 주세요'); return; }
+    if (isNaN(kcal) || kcal < 0) { showToast('칼로리를 숫자로 입력해 주세요'); return; }
+    var key = state.who + '_' + state.date;
+    if (!db.meals[key]) db.meals[key] = [];
+    var item = { id: state.who + '_' + Date.now(), type: state.mealType, name: name, kcal: kcal, ts: Date.now() };
+    db.meals[key].push(item);
+    document.getElementById('foodNameInput').value = '';
+    document.getElementById('foodKcalInput').value = '';
+    renderAll(); showToast('식단 추가 완료!');
+    postAction({ action: 'addMeal', id: item.id, who: state.who, date: state.date, type: item.type, name: item.name, kcal: item.kcal, ts: item.ts });
+  });
+
+  document.getElementById('saveNoteBtn').addEventListener('click', function() {
+    var note = document.getElementById('noteInput').value.trim();
+    db.notes[state.who + '_' + state.date] = note;
+    renderPair(); showToast(note ? '한마디 남겼어요!' : '메모를 지웠어요');
+    postAction({ action: 'setNote', who: state.who, date: state.date, note: note });
+  });
+
+  var modal = document.getElementById('settingsModal');
+  document.getElementById('openSettingsBtn').addEventListener('click', function() {
+    var junP = getProfile('jun');
+    var naP = getProfile('na');
+    document.getElementById('apiUrlInput').value = getApiUrl();
+    document.getElementById('junNameInput').value = junP.name;
+    document.getElementById('junTargetWInput').value = junP.targetWeight;
+    document.getElementById('junTargetKcalInput').value = junP.targetKcal;
+    document.getElementById('naNameInput').value = naP.name;
+    document.getElementById('naTargetWInput').value = naP.targetWeight;
+    document.getElementById('naTargetKcalInput').value = naP.targetKcal;
+    modal.classList.add('open');
+  });
+
+  document.getElementById('closeSettingsBtn').addEventListener('click', function() { modal.classList.remove('open'); });
+  modal.addEventListener('click', function(e) { if (e.target === modal) modal.classList.remove('open'); });
+
+  function copyShareLink(who) {
+    var api = document.getElementById('apiUrlInput').value.trim() || getApiUrl();
+    if (!api) { showToast('먼저 구글 시트 웹앱 URL을 입력해 주세요'); return; }
+    var base = window.location.origin + window.location.pathname;
+    var link = base + '?api=' + encodeURIComponent(api) + '&me=' + who;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(function() {
+        showToast((who === 'na' ? '여친' : '내') + ' 전용 링크 복사 완료!');
+      });
+    } else {
+      window.prompt('아래 링크를 복사하세요', link);
+    }
+  }
+
+  document.getElementById('copyJunLinkBtn').addEventListener('click', function() { copyShareLink('jun'); });
+  document.getElementById('copyNaLinkBtn').addEventListener('click', function() { copyShareLink('na'); });
+
+  document.getElementById('saveSettingsBtn').addEventListener('click', function() {
+    var newApi = document.getElementById('apiUrlInput').value.trim();
+    if (newApi) localStorage.setItem('diet_api_url', newApi);
+    else localStorage.removeItem('diet_api_url');
+
+    db.goals.jun = {
+      name: document.getElementById('junNameInput').value.trim() || DEFAULTS.jun.name,
+      targetWeight: document.getElementById('junTargetWInput').value.trim(),
+      targetKcal: parseInt(document.getElementById('junTargetKcalInput').value, 10) || DEFAULTS.jun.targetKcal
+    };
+    db.goals.na = {
+      name: document.getElementById('naNameInput').value.trim() || DEFAULTS.na.name,
+      targetWeight: document.getElementById('naTargetWInput').value.trim(),
+      targetKcal: parseInt(document.getElementById('naTargetKcalInput').value, 10) || DEFAULTS.na.targetKcal
+    };
+    modal.classList.remove('open');
+    renderAll();
+    postAction({ action: 'setGoals', jun: db.goals.jun, na: db.goals.na }).then(syncFromServer);
+    showToast('설정 저장 완료!');
+  });
+
+  loadLocalFallback();
+  renderQuickChips();
+  renderAll();
+  syncFromServer();
+})();
+</script>
+</body>
+</html>
